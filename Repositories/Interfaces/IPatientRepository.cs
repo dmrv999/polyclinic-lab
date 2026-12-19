@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using PolyclinicLab.Models;
 
 namespace PolyclinicLab.Repositories.Interfaces

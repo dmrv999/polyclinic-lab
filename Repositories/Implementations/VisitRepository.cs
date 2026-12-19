@@ -1,22 +1,13 @@
-using System.Collections.Generic;
-using System.Linq;
+using Microsoft.Extensions.Logging;
 using PolyclinicLab.Models;
 using PolyclinicLab.Repositories.Interfaces;
 
 namespace PolyclinicLab.Repositories.Implementations
 {
-    public class VisitRepository : IVisitRepository
+    public class VisitRepository : RepositoryBase<Visit>, IVisitRepository
     {
-        private readonly List<Visit> _visits = new List<Visit>();
-        private int _nextId = 1;
-
-        public IEnumerable<Visit> ReadAll() => _visits;
-        public Visit ReadById(int id) => _visits.FirstOrDefault(v => v.Id == id);
-
-        public void Create(Visit entity)
+        public VisitRepository(DataContext context, ILogger<VisitRepository> logger) : base(context, logger)
         {
-            entity.SetId(_nextId++);
-            _visits.Add(entity);
         }
     }
 }

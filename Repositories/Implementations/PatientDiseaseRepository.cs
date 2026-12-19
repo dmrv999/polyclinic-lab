@@ -1,22 +1,39 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Extensions.Logging;
 using PolyclinicLab.Models;
 using PolyclinicLab.Repositories.Interfaces;
 
 namespace PolyclinicLab.Repositories.Implementations
 {
-    public class PatientDiseaseRepository : IPatientDiseaseRepository
+    public class PatientDiseaseRepository : RepositoryBase<PatientDisease>, IPatientDiseaseRepository
     {
-        private readonly List<PatientDisease> _links = new List<PatientDisease>();
-        private int _nextId = 1;
-
-        public IEnumerable<PatientDisease> ReadAll() => _links;
-        public PatientDisease ReadById(int id) => _links.FirstOrDefault(l => l.Id == id);
-
-        public void Create(PatientDisease entity)
+        public PatientDiseaseRepository(DataContext context, ILogger<PatientDiseaseRepository> logger)
+            : base(context, logger)
         {
-            entity.SetId(_nextId++);
-            _links.Add(entity);
+        }
+
+        /// <summary>Сохраняет все связи пациента с болезнями в одной транзакции: либо все, либо ни одной.</summary>
+        public void CreateRange(IEnumerable<PatientDisease> links)
+        {
+            var items = links.ToList();
+            Logger.LogInformation("Добавление связей пациент–болезнь, количество: {Count}", items.Count);
+
+            using var transaction = Context.Database.BeginTransaction();
+            try
+            {
+                Context.Set<PatientDisease>().AddRange(items);
+                Context.SaveChanges();
+                transaction.Commit();
+                Logger.LogInformation("Транзакция зафиксирована");
+            }
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+                Logger.LogError(ex, "Ошибка при добавлении связей, транзакция откатана");
+                throw;
+            }
         }
     }
 }
