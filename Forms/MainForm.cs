@@ -27,6 +27,9 @@ namespace PolyclinicLab.Forms
             opMenu.DropDownItems.Add("Приём", null, (s, e) => OpenForm<VisitForm>());
 
             ToolStripMenuItem repMenu = new ToolStripMenuItem("Отчеты");
+            repMenu.DropDownItems.Add("Справочники в Word", null, (s, e) => OpenDialog<ReportDirectoriesForm>());
+            repMenu.DropDownItems.Add("Операции в Excel", null, (s, e) => OpenDialog<ReportOperationsForm>());
+            repMenu.DropDownItems.Add("Диаграмма приёмов в PDF", null, (s, e) => OpenDialog<ReportDiagramForm>());
 
             menu.Items.Add(dirMenu);
             menu.Items.Add(opMenu);
@@ -41,6 +44,12 @@ namespace PolyclinicLab.Forms
             var form = _container.Resolve<T>();
             form.MdiParent = this;
             form.Show();
+        }
+
+        private void OpenDialog<T>() where T : Form
+        {
+            using var form = _container.Resolve<T>();
+            form.ShowDialog(this);
         }
     }
 }
