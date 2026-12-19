@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" font-family="Arial, sans-serif" font-size="14">
+  <defs><marker id="crow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L10,6 L0,12" fill="none" stroke="#333" stroke-width="1.5"/></marker></defs>
+  <text x="440" y="28" text-anchor="middle" font-size="18" font-weight="bold">ER-диаграмма: Учет пациентов в поликлинике</text>
+  <!-- Doctor -->
+  <rect x="30" y="60" width="220" height="120" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <rect x="30" y="60" width="220" height="28" fill="#dbe8f7" stroke="#333" stroke-width="1.5"/>
+  <text x="140" y="80" text-anchor="middle" font-weight="bold">Doctor (Врач)</text>
+  <text x="45" y="106">PK  Id : int</text>
+  <text x="45" y="126">    FullName : string</text>
+  <text x="45" y="146">    RecoveryRate : double</text>
+  <!-- Patient -->
+  <rect x="330" y="60" width="240" height="150" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <rect x="330" y="60" width="240" height="28" fill="#dbe8f7" stroke="#333" stroke-width="1.5"/>
+  <text x="450" y="80" text-anchor="middle" font-weight="bold">Patient (Пациент)</text>
+  <text x="345" y="106">PK  Id : int</text>
+  <text x="345" y="126">    FullName : string</text>
+  <text x="345" y="146">    ContactInfo : string</text>
+  <text x="345" y="166">FK  DoctorId : int</text>
+  <text x="345" y="186">    Symptoms : Symptoms [Flags]</text>
+  <!-- PatientDisease -->
+  <rect x="330" y="300" width="240" height="120" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <rect x="330" y="300" width="240" height="28" fill="#f7e7c6" stroke="#333" stroke-width="1.5"/>
+  <text x="450" y="320" text-anchor="middle" font-weight="bold">PatientDisease (История)</text>
+  <text x="345" y="346">PK  Id : int</text>
+  <text x="345" y="366">FK  PatientId : int</text>
+  <text x="345" y="386">FK  DiseaseId : int</text>
+  <text x="345" y="406">    Status : HealthStatus</text>
+  <!-- Disease -->
+  <rect x="630" y="300" width="220" height="90" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <rect x="630" y="300" width="220" height="28" fill="#dbe8f7" stroke="#333" stroke-width="1.5"/>
+  <text x="740" y="320" text-anchor="middle" font-weight="bold">Disease (Болезнь)</text>
+  <text x="645" y="346">PK  Id : int</text>
+  <text x="645" y="366">    Name : string</text>
+  <!-- relations -->
+  <line x1="250" y1="120" x2="330" y2="120" stroke="#333" stroke-width="1.5" marker-end="url(#crow)"/>
+  <text x="262" y="112" font-size="12">1</text><text x="308" y="112" font-size="12">*</text>
+  <line x1="450" y1="210" x2="450" y2="300" stroke="#333" stroke-width="1.5" marker-end="url(#crow)"/>
+  <text x="458" y="262" font-size="12">1</text><text x="458" y="290" font-size="12">*</text>
+  <line x1="630" y1="345" x2="570" y2="345" stroke="#333" stroke-width="1.5" marker-end="url(#crow)"/>
+  <text x="594" y="338" font-size="12">*</text><text x="576" y="360" font-size="12">1</text>
+  <text x="30" y="450" font-size="12" fill="#555">Связь «многие-ко-многим» Пациент–Болезнь реализована через промежуточную сущность PatientDisease.</text>
+</svg>

@@ -1,11 +1,14 @@
+## Visual Studio / .NET build output
 [Bb]in/
 [Oo]bj/
 .vs/
-Logs/
 *.user
 *.suo
 *.cache
 *.exe
 *.dll
 *.pdb
+*.exe.config
+*.Up2Date
+*.FileListAbsolute.txt
 packages/
