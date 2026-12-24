@@ -19,7 +19,7 @@ namespace PolyclinicLab
         {
             if (!optionsBuilder.IsConfigured)
             {
-                optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=polyclinic_db;Username=postgres;Password=postgres");
+                optionsBuilder.UseNpgsql("Host=localhost;Port=5433;Database=polyclinic_db;Username=postgres;Password=Mardaev12121973");
             }
         }
 
