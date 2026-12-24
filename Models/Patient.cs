@@ -1,15 +1,40 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using PolyclinicLab.Enums;
 
 namespace PolyclinicLab.Models
 {
     public class Patient
     {
-        public int Id { get; private set; }
-        public string FullName { get; private set; }
-        public string ContactInfo { get; private set; }
-        public int DoctorId { get; private set; }
-        public Symptoms Symptoms { get; private set; }
+        [Key]
+        public int Id { get; internal set; }
+
+        [Required]
+        [Column("FullName")]
+        public string FullName { get; internal set; }
+
+        [Column("ContactInfo")]
+        public string ContactInfo { get; internal set; }
+
+        [Required]
+        [ForeignKey(nameof(Doctor))]
+        [Column("DoctorId")]
+        public int DoctorId { get; internal set; }
+
+        [Column("Symptoms")]
+        public Symptoms Symptoms { get; internal set; }
+
+        public Doctor Doctor { get; internal set; }
+
+        public ICollection<Visit> Visits { get; internal set; } = new List<Visit>();
+
+        public ICollection<PatientDisease> PatientDiseases { get; internal set; } = new List<PatientDisease>();
+
+        protected Patient()
+        {
+        }
 
         private Patient(int id, string fullName, string contactInfo, int doctorId, Symptoms symptoms)
         {
@@ -27,7 +52,5 @@ namespace PolyclinicLab.Models
             if (doctorId <= 0) throw new ArgumentException("Не выбран врач");
             return new Patient(id, fullName, contactInfo, doctorId, symptoms);
         }
-
-        internal void SetId(int id) => Id = id;
     }
 }

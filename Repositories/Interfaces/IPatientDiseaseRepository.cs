@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using PolyclinicLab.Models;
 
 namespace PolyclinicLab.Repositories.Interfaces
@@ -7,6 +7,6 @@ namespace PolyclinicLab.Repositories.Interfaces
     {
         IEnumerable<PatientDisease> ReadAll();
         PatientDisease ReadById(int id);
-        void Create(PatientDisease entity);
+        void CreateRange(IEnumerable<PatientDisease> links);
     }
 }

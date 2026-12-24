@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -43,12 +43,7 @@ namespace PolyclinicLab.Forms
             this.MinimizeBox = false;
 
             this.Controls.Add(new Label { Text = "Пациент:", Location = new Point(20, 30), AutoSize = true });
-            cmbPatient = new ComboBox
-            {
-                Location = new Point(120, 27),
-                Width = 380,
-                DropDownStyle = ComboBoxStyle.DropDownList
-            };
+            cmbPatient = new ComboBox { Location = new Point(120, 27), Width = 380, DropDownStyle = ComboBoxStyle.DropDownList };
             cmbPatient.DataSource = _patRepo.ReadAll().ToList();
             cmbPatient.DisplayMember = "FullName";
             cmbPatient.ValueMember = "Id";
@@ -63,12 +58,7 @@ namespace PolyclinicLab.Forms
             txtDiseaseName = new TextBox { Location = new Point(120, 85), Width = 200 };
             this.Controls.Add(txtDiseaseName);
 
-            cmbStatus = new ComboBox
-            {
-                Location = new Point(330, 85),
-                Width = 170,
-                DropDownStyle = ComboBoxStyle.DropDownList
-            };
+            cmbStatus = new ComboBox { Location = new Point(330, 85), Width = 170, DropDownStyle = ComboBoxStyle.DropDownList };
             cmbStatus.DataSource = Enum.GetValues(typeof(HealthStatus)).Cast<HealthStatus>().ToList();
             cmbStatus.Format += (s, e) => { if (e.ListItem is HealthStatus status) e.Value = status.ToRussian(); };
             this.Controls.Add(cmbStatus);
@@ -93,11 +83,7 @@ namespace PolyclinicLab.Forms
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false
             };
-            grid.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "DiseaseColumn",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
-            });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "DiseaseColumn", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
             this.Controls.Add(grid);
 
             var btnSave = new Button { Text = "Сохранить", Location = new Point(230, 370), Width = 100 };
@@ -186,10 +172,18 @@ namespace PolyclinicLab.Forms
                 var alreadyLinked = new HashSet<int>(
                     _linkRepo.ReadAll().Where(l => l.PatientId == patient.Id).Select(l => l.DiseaseId));
 
-                foreach (var choice in _selected.Where(c => !alreadyLinked.Contains(c.Disease.Id)))
+                var links = _selected
+                    .Where(c => !alreadyLinked.Contains(c.Disease.Id))
+                    .Select(c => PatientDisease.CreateOperation(0, patient.Id, c.Disease.Id, c.Status, DateTime.Today))
+                    .ToList();
+
+                if (links.Count == 0)
                 {
-                    _linkRepo.Create(PatientDisease.CreateOperation(0, patient.Id, choice.Disease.Id, choice.Status));
+                    MessageBox.Show("Все выбранные болезни уже записаны этому пациенту.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
+
+                _linkRepo.CreateRange(links);
 
                 MessageBox.Show("Успешно сохранено!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;

@@ -1,5 +1,8 @@
-﻿using System.Linq;
+using System;
+using System.Linq;
 using System.Windows.Forms;
+using Microsoft.EntityFrameworkCore;
+using PolyclinicLab.Models;
 using PolyclinicLab.Repositories.Interfaces;
 
 namespace PolyclinicLab.Forms
@@ -37,17 +40,7 @@ namespace PolyclinicLab.Forms
                 RefreshGrid();
             };
             var btnDel = new Button { Text = "Удалить", Dock = DockStyle.Top, Height = 40 };
-            btnDel.Click += (s, e) =>
-            {
-                var doctor = GetSelected();
-                if (doctor == null) { MessageBox.Show("Выберите врача в таблице."); return; }
-                if (MessageBox.Show("Удалить врача \"" + doctor.FullName + "\"?", "Подтверждение",
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                {
-                    _repo.Delete(doctor.Id);
-                    RefreshGrid();
-                }
-            };
+            btnDel.Click += (s, e) => DeleteSelected();
             var btnRefresh = new Button { Text = "Обновить", Dock = DockStyle.Top, Height = 40 };
             btnRefresh.Click += (s, e) => RefreshGrid();
 
@@ -55,10 +48,28 @@ namespace PolyclinicLab.Forms
             RefreshGrid();
         }
 
-        private PolyclinicLab.Models.Doctor GetSelected()
+        private Doctor GetSelected()
         {
             if (_grid.CurrentRow == null) return null;
             return _repo.ReadById((int)_grid.CurrentRow.Cells["Id"].Value);
+        }
+
+        private void DeleteSelected()
+        {
+            var doctor = GetSelected();
+            if (doctor == null) { MessageBox.Show("Выберите врача в таблице."); return; }
+            if (MessageBox.Show("Удалить врача \"" + doctor.FullName + "\"?", "Подтверждение",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+            try
+            {
+                _repo.Delete(doctor.Id);
+                RefreshGrid();
+            }
+            catch (DbUpdateException)
+            {
+                MessageBox.Show("Нельзя удалить врача: за ним закреплены пациенты или есть приёмы.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void RefreshGrid()

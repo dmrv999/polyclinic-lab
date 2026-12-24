@@ -1,13 +1,36 @@
 using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PolyclinicLab.Models
 {
+    /// <summary>Операция «Приём».</summary>
     public class Visit
     {
-        public int Id { get; private set; }
-        public int PatientId { get; private set; }
-        public int DoctorId { get; private set; }
-        public DateTime VisitDate { get; private set; }
+        [Key]
+        public int Id { get; internal set; }
+
+        [Required]
+        [ForeignKey(nameof(Patient))]
+        [Column("PatientId")]
+        public int PatientId { get; internal set; }
+
+        [Required]
+        [ForeignKey(nameof(Doctor))]
+        [Column("DoctorId")]
+        public int DoctorId { get; internal set; }
+
+        [Required]
+        [Column("VisitDate", TypeName = "timestamp without time zone")]
+        public DateTime VisitDate { get; internal set; }
+
+        public Patient Patient { get; internal set; }
+
+        public Doctor Doctor { get; internal set; }
+
+        protected Visit()
+        {
+        }
 
         private Visit(int id, int patientId, int doctorId, DateTime visitDate)
         {
@@ -24,7 +47,5 @@ namespace PolyclinicLab.Models
             if (visitDate == DateTime.MinValue) throw new ArgumentException("Не указана дата приёма");
             return new Visit(id, patientId, doctorId, visitDate);
         }
-
-        internal void SetId(int id) => Id = id;
     }
 }

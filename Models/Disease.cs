@@ -1,11 +1,24 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PolyclinicLab.Models
 {
     public class Disease
     {
-        public int Id { get; private set; }
-        public string Name { get; private set; }
+        [Key]
+        public int Id { get; internal set; }
+
+        [Required]
+        [Column("Name")]
+        public string Name { get; internal set; }
+
+        public ICollection<PatientDisease> PatientDiseases { get; internal set; } = new List<PatientDisease>();
+
+        protected Disease()
+        {
+        }
 
         private Disease(int id, string name)
         {
@@ -18,7 +31,5 @@ namespace PolyclinicLab.Models
             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Название пустое");
             return new Disease(id, name);
         }
-
-        internal void SetId(int id) => Id = id;
     }
 }
