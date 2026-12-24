@@ -9,6 +9,9 @@ using Unity.Lifetime;
 using PolyclinicLab.Enums;
 using PolyclinicLab.Forms;
 using PolyclinicLab.Models;
+using PolyclinicLab.Reports.Builders;
+using PolyclinicLab.Reports.Implementations;
+using PolyclinicLab.Reports.Interfaces;
 using PolyclinicLab.Repositories.Implementations;
 using PolyclinicLab.Repositories.Interfaces;
 
@@ -54,13 +57,21 @@ namespace PolyclinicLab
             container.RegisterInstance<ILoggerFactory>(loggerFactory, new ContainerControlledLifetimeManager());
             container.RegisterType(typeof(ILogger<>), typeof(Logger<>), new TransientLifetimeManager());
 
-            // Контекст и репозитории создаются на каждый запрос: у каждой формы свой DbContext
             container.RegisterType<DataContext>(new TransientLifetimeManager());
             container.RegisterType<IDoctorRepository, DoctorRepository>(new TransientLifetimeManager());
             container.RegisterType<IPatientRepository, PatientRepository>(new TransientLifetimeManager());
             container.RegisterType<IDiseaseRepository, DiseaseRepository>(new TransientLifetimeManager());
             container.RegisterType<IPatientDiseaseRepository, PatientDiseaseRepository>(new TransientLifetimeManager());
             container.RegisterType<IVisitRepository, VisitRepository>(new TransientLifetimeManager());
+
+            // Строители документов: каждый отчет получает свой экземпляр
+            container.RegisterType<WordBuilder>(new TransientLifetimeManager());
+            container.RegisterType<ExcelBuilder>(new TransientLifetimeManager());
+            container.RegisterType<PdfBuilder>(new TransientLifetimeManager());
+
+            container.RegisterType<IDirectoriesWordReport, DirectoriesWordReport>(new TransientLifetimeManager());
+            container.RegisterType<IOperationsExcelReport, OperationsExcelReport>(new TransientLifetimeManager());
+            container.RegisterType<IDiagramPdfReport, DiagramPdfReport>(new TransientLifetimeManager());
 
             return container;
         }

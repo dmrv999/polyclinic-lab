@@ -9,3 +9,4 @@ Logs/
 *.dll
 *.pdb
 packages/
+Reports/Generated/
